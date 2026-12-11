@@ -47,50 +47,32 @@
   try { sheet = new CSSStyleSheet(); sheet.replaceSync(CSS); } catch (e) { sheet = null; }
   if (!sheet) return;                                    // navigateur sans feuilles constructibles : on reste sur le style de base
 
-  const hass = () => { const h = document.querySelector('home-assistant'); return h && h.hass; };
   const conf = () => {
-    const h = hass(), s = h && h.states[SENSOR];
+    const h = document.querySelector('home-assistant'), s = h && h.hass && h.hass.states[SENSOR];
     const a = (s && s.attributes) || {};
     return { apple: a.style === 'apple', glass: !(a.beta && a.beta.materiaux === false) };
   };
 
-  function eachCard(root, fn) {
-    for (const el of root.querySelectorAll('*')) {
-      if (el.shadowRoot) {
-        if (el.localName === 'button-card') fn(el);
-        eachCard(el.shadowRoot, fn);
-      }
-    }
+  // Application SYNCHRONE à la création de chaque carte, avant son premier affichage : plus de « premier thème » corrigé
+  // une demi-seconde plus tard, et plus aucun balayage périodique de la page (coûteux sur le NSPanel).
+  // Les cartes plein écran (l'accueil, qui porte la maison animée) ne sont pas des tuiles.
+  function adopt(host) {
+    try {
+      const c = conf(), sr = host.shadowRoot;
+      if (!c.apple || !sr || sr.adoptedStyleSheets.includes(sheet)) return;
+      const cfg = host._config || host.config || {};
+      sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, sheet];
+      const full = () => { const g = host._config || host.config || {}; return !!(g.custom_fields && g.custom_fields.diorama); };
+      if (!full()) host.classList.add('ap-tile');
+      host.classList.toggle('ap-glass', c.glass);
+      if (!Object.keys(cfg).length) queueMicrotask(() => { if (full()) host.classList.remove('ap-tile'); });   // configuration arrivée après la connexion
+    } catch (e) { /* le style de base reste en place */ }
   }
 
-  function scan() {
-    const { apple, glass } = conf();
-    eachCard(document, (host) => {
-      const sr = host.shadowRoot, has = sr.adoptedStyleSheets.includes(sheet);
-      if (!apple) {
-        if (has) { sr.adoptedStyleSheets = sr.adoptedStyleSheets.filter((x) => x !== sheet); host.classList.remove('ap-tile', 'ap-glass'); host.__apDone = false; }
-        return;
-      }
-      if (!has) sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, sheet];
-      // une « tuile » est une carte qui ne remplit pas l'écran (la carte d'accueil, plein écran, reste telle quelle) ;
-      // décidé une seule fois par carte, pour ne jamais rebasculer pendant une navigation
-      if (host.__apDone !== true) {
-        const r = host.getBoundingClientRect();
-        if (r.height > 0) { host.__apDone = true; if (r.height < window.innerHeight * 0.5) host.classList.add('ap-tile'); }
-      }
-      host.classList.toggle('ap-glass', glass);
-    });
-  }
-
-  let timer = null;
-  const later = (ms = 150) => { clearTimeout(timer); timer = setTimeout(scan, ms); };
-  // nouvelles cartes : à chaque navigation, puis quelques passes rapprochées, puis une passe lente de rattrapage
-  window.addEventListener('location-changed', () => { later(200); [800, 1800, 3500].forEach((m) => setTimeout(scan, m)); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) later(); });
-  let last = '';
-  setInterval(() => {                                   // changement de style ou de réglage : appliqué sans recharger
-    const c = conf(), k = c.apple + '|' + c.glass;
-    if (k !== last) { last = k; later(50); [600, 1500].forEach((m) => setTimeout(scan, m)); }
-  }, 8000);
-  [600, 1500, 3000, 6000].forEach((m) => setTimeout(scan, m));
+  customElements.whenDefined('button-card').then(() => {
+    const BC = customElements.get('button-card'), orig = BC.prototype.connectedCallback;
+    BC.prototype.connectedCallback = function () { const r = orig ? orig.apply(this, arguments) : undefined; adopt(this); return r; };
+    const walk = (root) => { for (const el of root.querySelectorAll('*')) { if (el.localName === 'button-card') adopt(el); if (el.shadowRoot) walk(el.shadowRoot); } };
+    walk(document);                                      // une seule fois : cartes déjà créées avant le chargement de ce fichier
+  });
 })();

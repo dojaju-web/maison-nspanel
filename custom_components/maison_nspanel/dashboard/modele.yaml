@@ -706,7 +706,7 @@ views:
                     return jours.indexOf(dow) !== -1 && hr >= de && hr < a;
                   });
               // Vigilance Météo-France (capteur « <département> Weather alert », détecté seul)
-              const vigS = (variables.vigilance && states[variables.vigilance]) || Object.keys(states).filter(k => /^sensor\.(\d{2}|2a|2b)_weather_alert$/.test(k)).map(k => states[k])[0];
+              const vigS = (variables.vigilance && states[variables.vigilance]) || (() => { const FIND = (key, ok) => { const W = (window.__mn = window.__mn || {}); const c = W[key]; if (c && c.id && states[c.id]) return c.id; if (c && Date.now() - c.t < 30000) return null; const id = Object.keys(states).find(ok) || null; W[key] = { id: id, t: Date.now() }; return id; }; const id = FIND('vig', k => /^sensor\.(\d{2}|2a|2b)_weather_alert$/.test(k)); return id ? states[id] : undefined; })();
               const vigLv = { vert: 1, jaune: 2, orange: 3, rouge: 4 };
               const vigRgb = { 1: '74,222,128', 2: '250,204,21', 3: '251,146,60', 4: '239,68,68' };
               // Si l'intégration est installée, son capteur de vigilance (réglé dans Configurer > Vigilance) prime
@@ -881,9 +881,10 @@ views:
           air: >
             [[[
               // Qualité de l'air : détection automatique des capteurs CO2 / TVOC du Sensibo
-              const ids = Object.keys(states).filter(k => k.indexOf('sensor.sejour_climatisation') === 0);
-              const idCo2 = ids.find(k => /co2/.test(k));
-              const idTvoc = ids.find(k => /tvoc/.test(k));
+              // détection mémorisée : on ne parcourt pas toutes les entités à chaque rafraîchissement
+              const FIND = (key, ok) => { const W = (window.__mn = window.__mn || {}); const c = W[key]; if (c && c.id && states[c.id]) return c.id; if (c && Date.now() - c.t < 30000) return null; const id = Object.keys(states).find(ok) || null; W[key] = { id: id, t: Date.now() }; return id; };
+              const idCo2 = FIND('co2', k => k.indexOf('sensor.sejour_climatisation') === 0 && /co2/.test(k));
+              const idTvoc = FIND('tvoc', k => k.indexOf('sensor.sejour_climatisation') === 0 && /tvoc/.test(k));
               const num = id => { const s = id ? states[id] : null; const v = s ? parseFloat(s.state) : NaN; return isNaN(v) ? null : v; };
               const co2 = num(idCo2), tvoc = num(idTvoc);
               let q = null, val = '';
@@ -1922,7 +1923,7 @@ views:
                     return '<div style="text-align:center;color:#8A96A8;padding:8vh 12px;font-size:13px;line-height:1.6">Prévisions indisponibles.<br>Vérifiez le capteur sensor.previsions_meteo_7_jours<br>(voir previsions_meteo_sensor.yaml).</div>';
                   }
                   // Vigilance Météo-France (capteur « <département> Weather alert », détecté seul)
-                  const vigS = (variables.vigilance && states[variables.vigilance]) || Object.keys(states).filter(k => /^sensor\.(\d{2}|2a|2b)_weather_alert$/.test(k)).map(k => states[k])[0];
+                  const vigS = (variables.vigilance && states[variables.vigilance]) || (() => { const FIND = (key, ok) => { const W = (window.__mn = window.__mn || {}); const c = W[key]; if (c && c.id && states[c.id]) return c.id; if (c && Date.now() - c.t < 30000) return null; const id = Object.keys(states).find(ok) || null; W[key] = { id: id, t: Date.now() }; return id; }; const id = FIND('vig', k => /^sensor\.(\d{2}|2a|2b)_weather_alert$/.test(k)); return id ? states[id] : undefined; })();
                   const vigLv = { vert: 1, jaune: 2, orange: 3, rouge: 4 };
                   const vigRgb = { 1: '74,222,128', 2: '250,204,21', 3: '251,146,60', 4: '239,68,68' };
                   // Si l'intégration est installée, son capteur de vigilance (réglé dans Configurer > Vigilance) prime

@@ -218,3 +218,23 @@ class LiquidContenu(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StyleEnDur(unittest.TestCase):
+    def test_bake_style(self):
+        import dashboard as d
+
+        src = "a: \"[[[ return (states['sensor.maison_nspanel_rappels'] && states['sensor.maison_nspanel_rappels'].attributes.style === 'liquid') ]]]\"\n"
+        out = d.render(src, None, [], None, None, None, "apple")
+        self.assertNotIn("attributes.style", out)
+        self.assertIn("'apple' === 'liquid'", out)
+        self.assertEqual(d.render(src, None, []), src)   # sans style : lecture dynamique du capteur conservée
+
+    def test_modele_toutes_variantes(self):
+        import dashboard as d
+
+        txt = (Path(d.__file__).parent / "dashboard" / "modele.yaml").read_text(encoding="utf-8")
+        for st in ("apple", "beta", "liquid", "ardoise", "verre"):
+            out = d.render(txt, None, [{"nom": "S", "lumieres": ["light.a"]}], None, {}, {}, st)
+            self.assertNotIn("sensor.maison_nspanel_rappels'].attributes.style", out)
+            self.assertNotIn("sensor.maison_nspanel_rappels''].attributes.style", out)

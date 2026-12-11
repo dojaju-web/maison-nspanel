@@ -312,8 +312,14 @@ def render(
     vacuum: str | None = None,
     fragments: dict[str, str] | None = None,
     vac_cfg: dict[str, str] | None = None,
+    theme: str | None = None,
 ) -> str:
-    """Remplace les repères du modèle, puis le préfixe d'entités de climatisation."""
+    """Remplace les repères du modèle, puis le préfixe d'entités de climatisation.
+
+    Avec `theme`, le style choisi est écrit en dur dans les gabarits JavaScript : la première image
+    affichée est directement la bonne (plus de style par défaut qui se corrige une fois le capteur lu,
+    et ~700 lectures du capteur en moins à chaque rafraîchissement d'une carte).
+    """
     secs = normalize_sections(sections)
     lights = light_entities(secs)
     trig = all_entities(secs) or ["sun.sun"]
@@ -342,7 +348,23 @@ def render(
     text = text.replace("__LIGHTS_TRIG__", json.dumps(trig))
     text = text.replace("__LIGHTS_JSQ__", ", ".join(f"''{e}''" for e in lights))
     text = text.replace("__LIGHTS_JS__", ", ".join(f"'{e}'" for e in lights))
-    return text.replace(DEFAULT_PREFIX, prefix_of(climate_entity))
+    text = text.replace(DEFAULT_PREFIX, prefix_of(climate_entity))
+    return bake_style(text, theme) if theme else text
+
+
+_STYLE_READS = (
+    # lecture dans un gabarit entre guillemets doublés (chaîne YAML entre apostrophes), puis forme courante, puis variable « a »
+    (re.compile(r"states\[''sensor\.maison_nspanel_rappels''\]\.attributes\.style"), "''{s}''"),
+    (re.compile(r"states\['sensor\.maison_nspanel_rappels'\]\.attributes\.style"), "'{s}'"),
+    (re.compile(r"\ba\.style\b"), "'{s}'"),
+)
+
+
+def bake_style(text: str, style: str) -> str:
+    """Remplace les lectures de l'attribut « style » du capteur par la valeur choisie."""
+    for pat, tpl in _STYLE_READS:
+        text = pat.sub(tpl.format(s=style), text)
+    return text
 
 
 def sync(
@@ -351,6 +373,7 @@ def sync(
     sections: Any = None,
     vacuum: str | None = None,
     vac_cfg: dict[str, str] | None = None,
+    style: str | None = None,
 ) -> bool:
     """Écrit maison_dashboard.yaml si son contenu doit changer. True si réécrit."""
     modele = folder / MODELE
@@ -362,7 +385,7 @@ def sync(
         for token, name in FRAGMENTS.items():
             f = folder / name
             fragments[token] = f.read_text(encoding="utf-8") if f.exists() else ""
-    new = render(modele.read_text(encoding="utf-8"), climate_entity, sections, vacuum, fragments, vac_cfg)
+    new = render(modele.read_text(encoding="utf-8"), climate_entity, sections, vacuum, fragments, vac_cfg, style)
     if cible.exists() and cible.read_text(encoding="utf-8") == new:
         return False
     cible.write_text(new, encoding="utf-8")
