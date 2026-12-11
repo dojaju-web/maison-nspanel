@@ -25,7 +25,7 @@ FRAGMENTS_SAPIN = {
     "__SAPIN_NAV__": "sapin_nav.yaml",
     "__SAPIN_PAGE__": "sapin_page.yaml",
 }
-SAPIN_KEYS = {"light": "__SAPIN_LIGHT__", "scene": "__SAPIN_SCENE__", "music": "__SAPIN_MUSIC__", "effect": "__SAPIN_EFFECT__", "sens": "__SAPIN_SENS__"}
+SAPIN_KEYS = {"light": "__SAPIN_LIGHT__", "scene": "__SAPIN_SCENE__", "music": "__SAPIN_MUSIC__", "effect": "__SAPIN_EFFECT__", "sens": "__SAPIN_SENS__", "refresh": "__SAPIN_REFRESH__"}
 # Capteurs facultatifs de l'aspirateur : clé de réglage -> repère du modèle
 VAC_SENSORS = {
     "vac_battery": "__VAC_BATTERY__",

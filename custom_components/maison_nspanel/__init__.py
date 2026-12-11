@@ -87,7 +87,8 @@ def detect_sapin(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, str]:
     """Lumière du sapin (choisie, sinon nom évocateur) et commandes Govee voisines : scène, musique, effet, sensibilité."""
     light = entry.options.get(CONF_SAPIN)
     if not light:
-        light = next((e for e in sorted(hass.states.async_entity_ids("light")) if any(w in _txt(hass, e) for w in _SAPIN_WORDS)), None)
+        cands = [e for e in hass.states.async_entity_ids("light") if any(w in _txt(hass, e) for w in _SAPIN_WORDS) and "segment" not in _txt(hass, e)]
+        light = min(cands, key=lambda e: (len(e), e)) if cands else None   # la plus simple : « light.sapin », pas les segments
     if not light:
         return {}
     found = {"light": light}
@@ -111,6 +112,8 @@ def detect_sapin(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, str]:
                 found.setdefault("effect", eid)
             elif dom in ("switch", "input_boolean") and music:
                 found.setdefault("music", eid)
+            elif dom == "button" and "refresh" in t and any(w in t for w in ("scene", "scène")):
+                found.setdefault("refresh", eid)
             elif dom == "number" and any(w in t for w in ("sensib", "sensitiv")):
                 found.setdefault("sens", eid)
     except Exception as err:  # noqa: BLE001 - la détection est un confort
