@@ -166,5 +166,5 @@
                   + (sens ? '<div><div class="lab"><span>Sensibilité</span></div>' + slider(E.se, sensV, Number(sens.attributes.min || 0), Number(sens.attributes.max || 100), Number(sens.attributes.step || 1), H + ".callService('number','set_value',{entity_id:'" + E.se + "',value:Number(this.value)})", v => String(v)) + '</div>' : '')
                   + '</div></div>' : '';
                 const head = '';
-                return css + '<div class="w">' + head + '<div class="main">' + tree + '<div class="ctl">' + power + bri + scene + '</div></div>' + music + '</div>';
+                return css + '<div class="w" ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation()" ontouchmove="event.stopPropagation()" onmousedown="event.stopPropagation()" onmouseup="event.stopPropagation()" onpointerdown="event.stopPropagation()" onpointerup="event.stopPropagation()">' + head + '<div class="main">' + tree + '<div class="ctl">' + power + bri + scene + '</div></div>' + music + '</div>';
               ]]]
