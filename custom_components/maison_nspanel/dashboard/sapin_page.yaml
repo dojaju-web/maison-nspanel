@@ -49,8 +49,8 @@
             const sens = S(E.se);
             const sensV = sens ? Number(sens.state) || 0 : 0;
             const css = '<style>'
-              + '.w{box-sizing:border-box;height:100%;padding:12px 14px;display:flex;flex-direction:column;gap:10px;font-family:-apple-system,BlinkMacSystemFont,Inter,Roboto,sans-serif;color:#e8f5ee;text-align:left}'
-              + '.top{display:flex;align-items:center;gap:12px}.ic{width:44px;height:44px;border-radius:14px;background:rgba(167,232,197,.14);border:1px solid rgba(167,232,197,.28);display:grid;place-items:center;color:#a7e8c5;cursor:pointer}'
+              + '.w{box-sizing:border-box;height:100%;max-width:620px;margin:0 auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;font-family:-apple-system,BlinkMacSystemFont,Inter,Roboto,sans-serif;color:#e8f5ee;text-align:left}'
+              + '.top{display:flex;align-items:center;gap:12px;position:relative;z-index:2}.ic{width:44px;height:44px;border-radius:14px;background:rgba(167,232,197,.14);border:1px solid rgba(167,232,197,.28);display:grid;place-items:center;color:#a7e8c5;cursor:pointer}'
               + '.ttl{flex:1;min-width:0}.ttl small{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;color:#7fc9a2}.ttl strong{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.05}'
               + '.pill{font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;border:1px solid rgba(167,232,197,.35);background:rgba(167,232,197,.1);color:#bdf0d3;white-space:nowrap}.pill.off{color:#94a3b8;border-color:rgba(148,163,184,.3);background:rgba(148,163,184,.08)}'
               + '.main{flex:1;min-height:0;display:grid;grid-template-columns:42% 1fr;gap:12px;align-items:center}'
@@ -77,6 +77,6 @@
               + (S(E.ef) ? '<div><div class="lab"><span>Effet musical</span></div>' + sel(E.ef, '') + '</div>' : '')
               + (sens ? '<div><div class="lab"><span>Sensibilité</span></div>' + slider(E.se, sensV, Number(sens.attributes.min || 0), Number(sens.attributes.max || 100), Number(sens.attributes.step || 1), H + ".callService('number','set_value',{entity_id:'" + E.se + "',value:Number(this.value)})", v => String(v)) + '</div>' : '')
               + '</div></div>' : '';
-            const head = '<div class="top"><div class="ic" onclick="' + home + '" title="Accueil"><ha-icon icon="mdi:pine-tree" style="--mdc-icon-size:26px"></ha-icon></div><div class="ttl"><small>GOVEE</small><strong>' + esc((L && L.attributes.friendly_name) || 'Sapin de Noël') + '</strong></div><span class="pill' + (on ? '' : ' off') + '">&#9679; ' + (!ok ? 'Hors ligne' : (on ? 'Allumé' : 'Éteint')) + '</span></div>';
+            const head = '<div class="top"><div class="ic" onclick="' + home + '" title="Accueil"><ha-icon icon="mdi:pine-tree" style="--mdc-icon-size:26px"></ha-icon></div><div class="ttl"><small>GOVEE</small><strong>' + 'Sapin de Noël' + '</strong></div><span class="pill' + (on ? '' : ' off') + '">&#9679; ' + (!ok ? 'Hors ligne' : (on ? 'Allumé' : 'Éteint')) + '</span></div>';
             return css + '<div class="w">' + head + '<div class="main">' + tree + '<div class="ctl">' + power + bri + scene + '</div></div>' + music + '</div>';
           ]]]
