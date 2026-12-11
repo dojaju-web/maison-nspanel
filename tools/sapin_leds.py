@@ -34,9 +34,9 @@ os.makedirs(out,exist_ok=True)
 # fond (≈ #151516) retiré : l'image est ensuite superposée en mode « screen » sur n'importe quel fond sombre, sans cadre visible
 BG=np.array([22,22,24],np.float32)
 sub=lambda im: np.clip(im.astype(np.float32)-BG,0,255).astype(np.uint8)
-cv2.imwrite(out+'/sapin_off_1.webp',sub(off),[cv2.IMWRITE_WEBP_QUALITY,92])
-cv2.imwrite(out+'/sapin_on_1.webp',sub(amb),[cv2.IMWRITE_WEBP_QUALITY,92])
+cv2.imwrite(out+'/sapin_off_2.webp',sub(off),[cv2.IMWRITE_WEBP_QUALITY,92])
+cv2.imwrite(out+'/sapin_on_2.webp',sub(amb),[cv2.IMWRITE_WEBP_QUALITY,92])
 keep=leds[:130]
 compact=[[round(x/W*100,2),round(y/H*100,2),'%02x%02x%02x'%tuple(c),round(min(1,s/200),2)] for s,x,y,c in keep]
 json.dump(compact,open('leds.json','w'),separators=(',',':'))
-print(len(compact),os.path.getsize(out+'/sapin_off_1.webp'),os.path.getsize(out+'/sapin_on_1.webp'))
+print(len(compact),os.path.getsize(out+'/sapin_off_2.webp'),os.path.getsize(out+'/sapin_on_2.webp'))
