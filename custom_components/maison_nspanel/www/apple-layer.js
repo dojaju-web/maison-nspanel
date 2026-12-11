@@ -62,7 +62,7 @@
       if (!c.apple || !sr || sr.adoptedStyleSheets.includes(sheet)) return;
       const cfg = host._config || host.config || {};
       sr.adoptedStyleSheets = [...sr.adoptedStyleSheets, sheet];
-      const full = () => { const g = host._config || host.config || {}; return !!(g.custom_fields && g.custom_fields.diorama); };
+      const full = () => { const g = host._config || host.config || {}; return !!((g.custom_fields && g.custom_fields.diorama) || (g.variables && g.variables.full)); };
       if (!full()) host.classList.add('ap-tile');
       host.classList.toggle('ap-glass', c.glass);
       if (!Object.keys(cfg).length) queueMicrotask(() => { if (full()) host.classList.remove('ap-tile'); });   // configuration arrivée après la connexion

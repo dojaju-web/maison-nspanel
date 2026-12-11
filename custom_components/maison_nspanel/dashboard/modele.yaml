@@ -1085,6 +1085,7 @@ views:
                   - climate.sejour_climatisation
                   label: "[[[\n  const c = states['climate.sejour_climatisation'];\n  if (!c) return '—';\n  if (c.state === 'off') return 'Arrêt';\n  const n = { cool: 'Froid', heat: 'Chaud', dry: 'Sec', fan_only: 'Ventil.', heat_cool: 'Auto', auto: 'Auto' };\n  const t = c.attributes.temperature;\n  return (n[c.state] || c.state) + ((t !== undefined && t !== null) ? ' · ' + Number(t).toFixed(1) + '°' : '');\n]]]\n"
                 __VAC_NAV__
+                __SAPIN_NAV__
           navb:
             card:
               type: grid
@@ -1794,6 +1795,8 @@ views:
                   action: toggle
 
   __VAC_PAGE__
+
+  __SAPIN_PAGE__
 
   # ==========================================================
   #  PRÉVISIONS MÉTÉO À 7 JOURS (ouverte depuis l'accueil)

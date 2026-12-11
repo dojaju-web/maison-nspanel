@@ -6,6 +6,7 @@ const TABS = [
   ["meteo", "Météo", "mdi:weather-partly-cloudy"],
   ["clim", "Climatisation", "mdi:air-conditioner"],
   ["aspi", "Aspirateur", "mdi:robot-vacuum"],
+  ["sapin", "Sapin", "mdi:pine-tree"],
   ["style", "Apparence", "mdi:palette-outline"],
 ];
 const DAYS = [["mon", "Lun"], ["tue", "Mar"], ["wed", "Mer"], ["thu", "Jeu"], ["fri", "Ven"], ["sat", "Sam"], ["sun", "Dim"]];
@@ -303,6 +304,15 @@ class MaisonNspanelEditeur extends HTMLElement {
     </section></div>`;
   }
 
+  _tabSapin() {
+    const d = this._info;
+    return `<div class="one"><section class="card">
+      ${this._entityField("sapin_entity", "Sapin de Noël (Govee)", "light", "Laissez vide pour détecter automatiquement une lumière dont le nom contient sapin, noël, christmas…", d.sapin)}
+      <div class="hint inner">La page « Sapin » apparaît dans le dashboard dès qu'une lumière est trouvée. Les commandes (scène, mode musique, effet, sensibilité) sont déduites de l'appareil Govee. Rechargez le dashboard après l'enregistrement.</div>
+      <div class="hint inner">Détecté : ${this._esc(d.sapin || "aucune lumière trouvée")}${d.sapin_scene ? " · scène " + this._esc(d.sapin_scene) : ""}${d.sapin_music ? " · musique " + this._esc(d.sapin_music) : ""}${d.sapin_effect ? " · effet " + this._esc(d.sapin_effect) : ""}${d.sapin_sens ? " · sensibilité " + this._esc(d.sapin_sens) : ""}</div>
+    </section></div>`;
+  }
+
   _tabAspi() {
     const d = this._info;
     return `<div class="one"><section class="card">
@@ -342,7 +352,7 @@ class MaisonNspanelEditeur extends HTMLElement {
     if (!this._hass || !this._cfg) return;
     const dirty = this._dirty;
     const tabs = TABS.map(([k, l, ic]) => `<button class="tab ${this._tab === k ? "on" : ""}" data-act="tab" data-tab="${k}"><ha-icon icon="${ic}"></ha-icon><span>${l}</span></button>`).join("");
-    const body = { eclairage: () => this._tabEclairage(), rappels: () => this._tabRappels(), meteo: () => this._tabMeteo(), clim: () => this._tabClim(), aspi: () => this._tabAspi(), style: () => this._tabStyle() }[this._tab]();
+    const body = { eclairage: () => this._tabEclairage(), rappels: () => this._tabRappels(), meteo: () => this._tabMeteo(), clim: () => this._tabClim(), aspi: () => this._tabAspi(), sapin: () => this._tabSapin(), style: () => this._tabStyle() }[this._tab]();
     this.shadowRoot.innerHTML = `
       <style>
         :host{display:block;background:var(--primary-background-color);color:var(--primary-text-color);min-height:100vh;font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}

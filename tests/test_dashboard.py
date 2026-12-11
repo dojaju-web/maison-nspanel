@@ -238,3 +238,22 @@ class StyleEnDur(unittest.TestCase):
             out = d.render(txt, None, [{"nom": "S", "lumieres": ["light.a"]}], None, {}, {}, st)
             self.assertNotIn("sensor.maison_nspanel_rappels'].attributes.style", out)
             self.assertNotIn("sensor.maison_nspanel_rappels''].attributes.style", out)
+
+
+class PageSapin(unittest.TestCase):
+    def _fr(self):
+        base = Path(d.__file__).parent / "dashboard"
+        return {t: (base / n).read_text(encoding="utf-8") for t, n in {**d.FRAGMENTS, **d.FRAGMENTS_SAPIN}.items()}
+
+    def test_page_sapin(self):
+        import yaml
+
+        txt = (Path(d.__file__).parent / "dashboard" / "modele.yaml").read_text(encoding="utf-8")
+        sap = {"light": "light.sapin", "scene": "select.sc", "music": "switch.mu", "effect": "select.ef", "sens": "number.se"}
+        sans = yaml.safe_load(d.render(txt, None, [], None, self._fr(), {}, "apple", None))
+        avec = yaml.safe_load(d.render(txt, None, [], None, self._fr(), {}, "apple", sap))
+        self.assertNotIn("sapin", [v.get("path") for v in sans["views"]])
+        self.assertIn("sapin", [v.get("path") for v in avec["views"]])
+        out = d.render(txt, None, [], None, self._fr(), {}, "apple", sap)
+        self.assertNotIn("__SAPIN", out)
+        self.assertIn("select.sc", out)

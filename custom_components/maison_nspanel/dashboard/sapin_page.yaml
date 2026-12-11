@@ -1,0 +1,85 @@
+- title: Sapin
+  path: sapin
+  type: panel
+  background: "radial-gradient(120% 80% at 85% 0%, #10261f 0%, #0b1613 55%, #070d0b 100%) fixed"
+  cards:
+    - type: custom:button-card
+      show_icon: false
+      show_name: false
+      show_label: false
+      variables: { full: true }
+      triggers_update: [__SAPIN_TRIG__]
+      styles:
+        card:
+          - height: "[[[ return CSS.supports('height','100dvh') ? '100dvh' : '100vh' ]]]"
+          - padding: 0
+          - border-radius: 0
+          - border: none
+          - background: transparent
+          - box-shadow: none
+          - overflow: hidden
+        grid:
+          - grid-template-areas: '"c"'
+          - grid-template-columns: 1fr
+          - grid-template-rows: 1fr
+        custom_fields:
+          c:
+            - width: 100%
+            - height: 100%
+      custom_fields:
+        c: |
+          [[[
+            const E = { l: '__SAPIN_LIGHT__', sc: '__SAPIN_SCENE__', mu: '__SAPIN_MUSIC__', ef: '__SAPIN_EFFECT__', se: '__SAPIN_SENS__' };
+            const S = id => (id ? states[id] : null);
+            const L = S(E.l);
+            const ok = L && L.state !== 'unavailable';
+            const on = !!(L && L.state === 'on');
+            const H = "document.querySelector('home-assistant').hass";
+            const pct = on && L.attributes.brightness != null ? Math.round(L.attributes.brightness / 255 * 100) : (on ? 100 : 0);
+            const rgb = (L && L.attributes.rgb_color) ? L.attributes.rgb_color.join(',') : '255,200,120';
+            const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+            const opts = (id) => { const s = S(id); return s ? (s.attributes.options || []) : []; };
+            const sel = (id, cls) => { const s = S(id); if (!s) return ''; return '<select class="' + cls + '" onchange="' + H + '.callService(\'select\',\'select_option\',{entity_id:\'' + id + '\',option:this.value})">' + opts(id).map(o => '<option' + (o === s.state ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>'; };
+            const bulbs = [[100,92,'#ff4d4d'],[82,118,'#ffd166'],[118,124,'#6ee7ff'],[64,150,'#ff8fd0'],[100,156,'#a3e635'],[138,150,'#ffd166'],[48,186,'#6ee7ff'],[82,192,'#ff4d4d'],[118,198,'#ffd166'],[154,188,'#ff8fd0'],[36,226,'#a3e635'],[72,232,'#ffd166'],[108,238,'#ff4d4d'],[144,232,'#6ee7ff'],[170,222,'#ffd166']];
+            const tree = '<svg viewBox="0 0 200 290" class="tree' + (on ? ' on' : '') + '" style="--g:' + rgb + '">'
+              + '<polygon points="100,34 148,126 52,126" fill="#1d5a38"/><polygon points="100,78 164,186 36,186" fill="#236b42"/><polygon points="100,128 182,246 18,246" fill="#2a7a4b"/>'
+              + '<rect x="90" y="246" width="20" height="16" fill="#5b3a1e"/><ellipse cx="100" cy="268" rx="62" ry="12" fill="#b3202a"/><ellipse cx="100" cy="265" rx="62" ry="11" fill="#e8e8e8" opacity=".9"/>'
+              + bulbs.map((b, i) => '<circle class="bulb" style="animation-delay:' + ((i * 0.37) % 2.4).toFixed(2) + 's" cx="' + b[0] + '" cy="' + b[1] + '" r="5" fill="' + b[2] + '"/>').join('')
+              + '<path d="M100 38 l7 -16 l7 16 l-14 -10 h14 z" fill="#ffd166" class="star"/>'
+              + '<path d="M100 40 c-26 -16 -40 6 -18 14 c8 3 14 -2 18 -14 z M100 40 c26 -16 40 6 18 14 c-8 3 -14 -2 -18 -14 z" fill="#d7263d"/><circle cx="100" cy="42" r="6" fill="#b01e30"/></svg>';
+            const slider = (id, val, min, max, step, call, fmt) => '<div class="row"><b>' + fmt(val) + '</b><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" oninput="this.parentElement.querySelector(\'b\').textContent=(' + fmt.toString().replace(/"/g, '&quot;') + ')(this.value)" onchange="' + call + '"></div>';
+            const sens = S(E.se);
+            const sensV = sens ? Number(sens.state) || 0 : 0;
+            const musicOn = !!(S(E.mu) && S(E.mu).state === 'on');
+            const css = '<style>'
+              + '.w{box-sizing:border-box;height:100%;padding:12px 14px;display:flex;flex-direction:column;gap:10px;font-family:-apple-system,BlinkMacSystemFont,Inter,Roboto,sans-serif;color:#e8f5ee;text-align:left}'
+              + '.top{display:flex;align-items:center;gap:12px}.ic{width:44px;height:44px;border-radius:14px;background:rgba(167,232,197,.14);border:1px solid rgba(167,232,197,.28);display:grid;place-items:center;color:#a7e8c5;cursor:pointer}'
+              + '.ttl{flex:1;min-width:0}.ttl small{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;color:#7fc9a2}.ttl strong{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.05}'
+              + '.pill{font-size:12px;font-weight:700;padding:6px 12px;border-radius:99px;border:1px solid rgba(167,232,197,.35);background:rgba(167,232,197,.1);color:#bdf0d3;white-space:nowrap}.pill.off{color:#94a3b8;border-color:rgba(148,163,184,.3);background:rgba(148,163,184,.08)}'
+              + '.main{flex:1;min-height:0;display:grid;grid-template-columns:42% 1fr;gap:12px;align-items:center}'
+              + '.tree{width:100%;height:100%;max-height:100%;filter:grayscale(.85) brightness(.6);transition:filter .6s}.tree.on{filter:drop-shadow(0 0 14px rgba(var(--g),.35))}'
+              + '.bulb{opacity:.25}.on .bulb{opacity:1;animation:tw 2.4s ease-in-out infinite}@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}'
+              + '.ctl{display:flex;flex-direction:column;gap:12px;min-width:0}'
+              + '.pw{border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:800;background:#a7e8c5;color:#0b2a1b;cursor:pointer;display:flex;justify-content:center;gap:8px;align-items:center}.pw.off{background:rgba(167,232,197,.16);color:#bdf0d3}'
+              + '.lab{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#cfe9db}'
+              + '.row{position:relative}.row b{position:absolute;right:0;top:-20px;font-size:12px;color:#e8f5ee}'
+              + 'input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:rgba(255,255,255,.14);outline:none;margin:0}'
+              + 'input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#a7e8c5;border:0;box-shadow:0 1px 6px rgba(0,0,0,.5)}input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#a7e8c5;border:0}'
+              + 'select{width:100%;box-sizing:border-box;padding:10px;border-radius:12px;background:rgba(255,255,255,.07);color:#e8f5ee;border:1px solid rgba(255,255,255,.14);font-size:14px;font-family:inherit}'
+              + '.sc{display:flex;gap:8px}.sc select{flex:1}.rf{width:42px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#cfe9db;cursor:pointer;font-size:18px}'
+              + '.mu{border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);padding:10px 12px;display:flex;flex-direction:column;gap:8px}'
+              + '.mh{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}.mh .ic{width:32px;height:32px;border-radius:10px;cursor:default}.mh span{flex:1}'
+              + '.sw{width:46px;height:26px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;border:0;cursor:pointer;transition:background .25s}.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .25s}.sw.on{background:#a7e8c5}.sw.on::after{transform:translateX(20px)}'
+              + '.mg{display:grid;grid-template-columns:1fr 1fr;gap:12px}'
+              + '@media (prefers-reduced-motion:reduce){.on .bulb{animation:none}}</style>';
+            const home = "history.pushState(null,'','/'+location.pathname.split('/')[1]+'/accueil');window.dispatchEvent(new CustomEvent('location-changed'))";
+            const power = '<button class="pw' + (on ? '' : ' off') + '" onclick="' + H + '.callService(\'light\',\'' + (on ? 'turn_off' : 'turn_on') + '\',{entity_id:\'' + E.l + '\'})">&#9211; ' + (on ? 'Éteindre' : 'Allumer') + '</button>';
+            const bri = '<div><div class="lab"><span>Luminosité</span></div>' + slider(E.l, pct, 1, 100, 1, H + ".callService('light','turn_on',{entity_id:'" + E.l + "',brightness_pct:Number(this.value)})", v => v + ' %') + '</div>';
+            const scene = S(E.sc) ? '<div><div class="lab"><span>Scène Govee</span></div><div class="sc">' + sel(E.sc, '') + '<button class="rf" title="Réappliquer la scène" onclick="' + H + ".callService('select','select_option',{entity_id:'" + E.sc + "',option:'" + esc(S(E.sc).state).replace(/'/g, '') + "'})\">&#8635;</button></div></div>" : '';
+            const music = (S(E.mu) || S(E.ef) || sens) ? '<div class="mu"><div class="mh"><div class="ic"><ha-icon icon="mdi:music" style="--mdc-icon-size:18px"></ha-icon></div><span>Mode musique</span>' + (S(E.mu) ? '<button class="sw' + (musicOn ? ' on' : '') + '" onclick="' + H + ".callService('homeassistant','toggle',{entity_id:'" + E.mu + "'})\"></button>" : '') + '</div><div class="mg">'
+              + (S(E.ef) ? '<div><div class="lab"><span>Effet musical</span></div>' + sel(E.ef, '') + '</div>' : '')
+              + (sens ? '<div><div class="lab"><span>Sensibilité</span></div>' + slider(E.se, sensV, Number(sens.attributes.min || 0), Number(sens.attributes.max || 100), Number(sens.attributes.step || 1), H + ".callService('number','set_value',{entity_id:'" + E.se + "',value:Number(this.value)})", v => String(v)) + '</div>' : '')
+              + '</div></div>' : '';
+            const head = '<div class="top"><div class="ic" onclick="' + home + '" title="Accueil"><ha-icon icon="mdi:pine-tree" style="--mdc-icon-size:26px"></ha-icon></div><div class="ttl"><small>GOVEE</small><strong>' + esc((L && L.attributes.friendly_name) || 'Sapin de Noël') + '</strong></div><span class="pill' + (on ? '' : ' off') + '">&#9679; ' + (!ok ? 'Hors ligne' : (on ? 'Allumé' : 'Éteint')) + '</span></div>';
+            return css + '<div class="w">' + head + '<div class="main">' + tree + '<div class="ctl">' + power + bri + scene + '</div></div>' + music + '</div>';
+          ]]]

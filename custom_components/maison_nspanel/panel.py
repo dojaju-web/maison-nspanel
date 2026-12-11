@@ -39,6 +39,14 @@ def _detected(hass: HomeAssistant, entry) -> dict[str, str]:
     from . import detect_vacuum
 
     found = detect_vacuum(hass, entry)
+    from . import detect_sapin
+
+    sap = detect_sapin(hass, entry)
+    if sap:
+        found["sapin"] = sap["light"]
+        for k in ("scene", "music", "effect", "sens"):
+            if sap.get(k):
+                found["sapin_" + k] = sap[k]
     source = find_source(hass.states.async_entity_ids("sensor"))
     if source:
         found["vigilance"] = source

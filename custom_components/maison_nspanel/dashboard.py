@@ -20,6 +20,12 @@ FRAGMENTS = {
     "__VAC_NAVB__": "aspirateur_navb.yaml",
     "__VAC_PAGE__": "aspirateur_page.yaml",
 }
+# Page « Sapin » (Govee) : fragments injectés seulement si un sapin est détecté ou choisi
+FRAGMENTS_SAPIN = {
+    "__SAPIN_NAV__": "sapin_nav.yaml",
+    "__SAPIN_PAGE__": "sapin_page.yaml",
+}
+SAPIN_KEYS = {"light": "__SAPIN_LIGHT__", "scene": "__SAPIN_SCENE__", "music": "__SAPIN_MUSIC__", "effect": "__SAPIN_EFFECT__", "sens": "__SAPIN_SENS__"}
 # Capteurs facultatifs de l'aspirateur : clé de réglage -> repère du modèle
 VAC_SENSORS = {
     "vac_battery": "__VAC_BATTERY__",
@@ -38,6 +44,7 @@ MENU_TABS = (
     ("lumieres", "Lumières", "mdi:lightbulb-group"),
     ("climat", "Climat", "mdi:air-conditioner"),
     ("aspirateur", "Aspirateur", "mdi:robot-vacuum"),
+    ("sapin", "Sapin", "mdi:pine-tree"),
 )
 _STY = "states['sensor.maison_nspanel_rappels']"
 _LIQ = f"({_STY} && {_STY}.attributes.style === 'liquid')"
@@ -60,6 +67,8 @@ def _tab_color(path: str, vacuum: str | None) -> str:
     if path == "climat":
         return ("((states['climate.sejour_climatisation'] && ({cool:'60,211,254',heat:'255,146,48',dry:'0,218,195',"
                 "fan_only:'142,142,147',heat_cool:'48,209,88',auto:'48,209,88'})[states['climate.sejour_climatisation'].state]) || null)")
+    if path == "sapin":
+        return "((states['__SAPIN_LIGHT__'] && states['__SAPIN_LIGHT__'].state === 'on') ? '74,222,128' : null)"
     if path == "aspirateur":
         return (f"((states['{vacuum}'] && ({{cleaning:'60,211,254',returning:'109,124,255',paused:'255,214,0',"
                 f"error:'255,66,69'}})[states['{vacuum}'].state]) || null)")
@@ -74,14 +83,14 @@ def _tab_rgb(path: str, vacuum: str | None) -> str:
 
 
 
-def gen_menu(has_vacuum: bool, active: str = "accueil", vacuum: str | None = None) -> tuple[str, str]:
+def gen_menu(has_vacuum: bool, active: str = "accueil", vacuum: str | None = None, has_sapin: bool = False) -> tuple[str, str]:
     """Menu flottant « Liquid Glass » (barre d'onglets iOS) pour l'accueil.
 
     Renvoie (champ personnalisé, style de zone), à l'indentation zéro. La barre flotte
     au-dessus du contenu (position absolue), n'apparaît que dans le thème Liquid Glass,
     et ne compte que des onglets de navigation à libellé court (aucun n'est masqué).
     """
-    tabs = [t for t in MENU_TABS if has_vacuum or t[0] != "aspirateur"]
+    tabs = [t for t in MENU_TABS if (has_vacuum or t[0] != "aspirateur") and (has_sapin or t[0] != "sapin")]
     ids = [f"t{i}" for i in range(len(tabs))]
     out = [
         "menu:",
@@ -313,6 +322,7 @@ def render(
     fragments: dict[str, str] | None = None,
     vac_cfg: dict[str, str] | None = None,
     theme: str | None = None,
+    sapin: dict[str, str] | None = None,
 ) -> str:
     """Remplace les repères du modèle, puis le préfixe d'entités de climatisation.
 
@@ -333,21 +343,29 @@ def render(
         text = text.replace("__VAC_TRIG__", ", ".join(json.dumps(e) for e in dict.fromkeys(ids)))
         for key, token in VAC_SENSORS.items():
             text = text.replace(token, str(cfg.get(key) or ""))
-        text = text.replace("__VACUUM__", vacuum).replace("__NAVCOLS__", "3")
+        text = text.replace("__VACUUM__", vacuum)
     else:
         for token in FRAGMENTS:
             text = _inject(text, token, "")
-        text = text.replace("__NAVCOLS__", "2")
-    field, style = gen_menu(bool(vacuum), vacuum=vacuum)
+    sap = sapin if sapin and sapin.get("light") else None
+    for token in FRAGMENTS_SAPIN:
+        text = _inject(text, token, (fragments or {}).get(token, "") if sap else "")
+    if sap:
+        text = text.replace("__SAPIN_TRIG__", ", ".join(json.dumps(e) for e in dict.fromkeys(v for v in sap.values() if v)))
+    text = text.replace("__NAVCOLS__", str(2 + bool(vacuum) + bool(sap)))
+    field, style = gen_menu(bool(vacuum), vacuum=vacuum, has_sapin=bool(sap))
     text = _inject(text, "__MENU__", field)
     text = _inject(text, "__MENU_STYLE__", style)
-    pages = ["lumieres", "climat", "previsions"] + (["aspirateur"] if vacuum else [])
+    pages = ["lumieres", "climat", "previsions"] + (["aspirateur"] if vacuum else []) + (["sapin"] if sap else [])
     text = text.replace("__WARM_PAGES__", json.dumps(pages))
     text = text.replace("__SECTIONS__", gen_sections(secs))
     text = text.replace("__LIGHTS_IDS__", json.dumps(lights))
     text = text.replace("__LIGHTS_TRIG__", json.dumps(trig))
     text = text.replace("__LIGHTS_JSQ__", ", ".join(f"''{e}''" for e in lights))
     text = text.replace("__LIGHTS_JS__", ", ".join(f"'{e}'" for e in lights))
+    if sap:
+        for key, token in SAPIN_KEYS.items():
+            text = text.replace(token, str(sap.get(key) or ""))
     text = text.replace(DEFAULT_PREFIX, prefix_of(climate_entity))
     return bake_style(text, theme) if theme else text
 
@@ -374,6 +392,7 @@ def sync(
     vacuum: str | None = None,
     vac_cfg: dict[str, str] | None = None,
     style: str | None = None,
+    sapin: dict[str, str] | None = None,
 ) -> bool:
     """Écrit maison_dashboard.yaml si son contenu doit changer. True si réécrit."""
     modele = folder / MODELE
@@ -385,7 +404,11 @@ def sync(
         for token, name in FRAGMENTS.items():
             f = folder / name
             fragments[token] = f.read_text(encoding="utf-8") if f.exists() else ""
-    new = render(modele.read_text(encoding="utf-8"), climate_entity, sections, vacuum, fragments, vac_cfg, style)
+    if sapin and sapin.get("light"):
+        for token, name in FRAGMENTS_SAPIN.items():
+            f = folder / name
+            fragments[token] = f.read_text(encoding="utf-8") if f.exists() else ""
+    new = render(modele.read_text(encoding="utf-8"), climate_entity, sections, vacuum, fragments, vac_cfg, style, sapin)
     if cible.exists() and cible.read_text(encoding="utf-8") == new:
         return False
     cible.write_text(new, encoding="utf-8")
