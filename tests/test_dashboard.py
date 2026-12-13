@@ -249,7 +249,7 @@ class PageSapin(unittest.TestCase):
         import yaml
 
         txt = (Path(d.__file__).parent / "dashboard" / "modele.yaml").read_text(encoding="utf-8")
-        sap = {"light": "light.sapin", "scene": "select.sc", "music": "switch.mu", "effect": "select.ef", "sens": "number.se"}
+        sap = {"light": "light.sapin", "scene": "select.sc", "diy": "select.dy", "music": "switch.mu", "effect": "select.ef", "sens": "number.se"}
         sans = yaml.safe_load(d.render(txt, None, [], None, self._fr(), {}, "apple", None))
         avec = yaml.safe_load(d.render(txt, None, [], None, self._fr(), {}, "apple", sap))
         self.assertNotIn("sapin", [v.get("path") for v in sans["views"]])

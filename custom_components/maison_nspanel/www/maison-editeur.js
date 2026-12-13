@@ -309,7 +309,7 @@ class MaisonNspanelEditeur extends HTMLElement {
     return `<div class="one"><section class="card">
       ${this._entityField("sapin_entity", "Sapin de Noël (Govee)", "light", "Laissez vide pour détecter automatiquement une lumière dont le nom contient sapin, noël, christmas…", d.sapin)}
       <div class="hint inner">La page « Sapin » apparaît dans le dashboard dès qu'une lumière est trouvée. Les commandes (scène, mode musique, effet, sensibilité) sont déduites de l'appareil Govee. Rechargez le dashboard après l'enregistrement.</div>
-      <div class="hint inner">Détecté : ${this._esc(d.sapin || "aucune lumière trouvée")}${d.sapin_scene ? " · scène " + this._esc(d.sapin_scene) : ""}${d.sapin_music ? " · musique " + this._esc(d.sapin_music) : ""}${d.sapin_effect ? " · effet " + this._esc(d.sapin_effect) : ""}${d.sapin_sens ? " · sensibilité " + this._esc(d.sapin_sens) : ""}</div>
+      <div class="hint inner">Détecté : ${this._esc(d.sapin || "aucune lumière trouvée")}${d.sapin_scene ? " · scène " + this._esc(d.sapin_scene) : ""}${d.sapin_diy ? " · DIY " + this._esc(d.sapin_diy) : ""}${d.sapin_music ? " · musique " + this._esc(d.sapin_music) : ""}${d.sapin_effect ? " · effet " + this._esc(d.sapin_effect) : ""}${d.sapin_sens ? " · sensibilité " + this._esc(d.sapin_sens) : ""}</div>
     </section></div>`;
   }
 

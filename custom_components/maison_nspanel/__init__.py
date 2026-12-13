@@ -106,7 +106,9 @@ def detect_sapin(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, str]:
         for eid, name in sorted(sibs):
             dom, t = eid.split(".", 1)[0], _txt(hass, eid, name)
             music = any(w in t for w in ("music", "musi", "musique"))
-            if dom == "select" and not music and any(w in t for w in ("scene", "scène", "sc_ne")):
+            if dom == "select" and not music and "diy" in t:
+                found.setdefault("diy", eid)
+            elif dom == "select" and not music and any(w in t for w in ("scene", "scène", "sc_ne")):
                 found.setdefault("scene", eid)
             elif dom == "select" and music:
                 found.setdefault("effect", eid)
