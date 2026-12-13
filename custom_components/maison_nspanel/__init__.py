@@ -86,23 +86,33 @@ def _txt(hass: HomeAssistant, entity_id: str, name: str | None = None) -> str:
 def detect_sapin(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, str]:
     """Lumière du sapin (choisie, sinon nom évocateur) et commandes Govee voisines : scène, musique, effet, sensibilité."""
     light = entry.options.get(CONF_SAPIN)
-    if not light:
-        cands = [e for e in hass.states.async_entity_ids("light") if any(w in _txt(hass, e) for w in _SAPIN_WORDS) and "segment" not in _txt(hass, e)]
-        light = min(cands, key=lambda e: (len(e), e)) if cands else None   # la plus simple : « light.sapin », pas les segments
-    if not light:
+    cands = [] if light else [e for e in hass.states.async_entity_ids("light") if any(w in _txt(hass, e) for w in _SAPIN_WORDS) and "segment" not in _txt(hass, e)]
+    if not light and not cands:
         return {}
-    found = {"light": light}
+    reg = None
     try:
         from homeassistant.helpers import entity_registry as er
 
         reg = er.async_get(hass)
-        ent = reg.async_get(light)
-        sibs = []
-        if ent and ent.device_id:
+    except Exception as err:  # noqa: BLE001 - la détection est un confort
+        _LOGGER.debug("Registre des entités indisponible : %s", err)
+
+    def siblings(lt: str) -> list[tuple[str, str | None]]:
+        sibs: list[tuple[str, str | None]] = []
+        ent = reg.async_get(lt) if reg else None
+        if reg and ent and ent.device_id:
             sibs = [(e.entity_id, e.name or e.original_name) for e in er.async_entries_for_device(reg, ent.device_id)]
         if not sibs:  # pas d'appareil : entités dont l'identifiant commence par celui de la lumière
-            stem = light.split(".", 1)[1]
+            stem = lt.split(".", 1)[1]
             sibs = [(e, None) for dom in ("select", "switch", "number") for e in hass.states.async_entity_ids(dom) if e.split(".", 1)[1].startswith(stem)]
+        return sibs
+
+    if not light:
+        # plusieurs lumières « sapin » possibles : on garde celle qui porte les commandes Govee (scène, musique…), puis la plus simple
+        light = min(cands, key=lambda e: (-sum(1 for x, _ in siblings(e) if x.split(".", 1)[0] in ("select", "switch", "number")), len(e), e))
+    found = {"light": light}
+    try:
+        sibs = siblings(light)
         for eid, name in sorted(sibs):
             dom, t = eid.split(".", 1)[0], _txt(hass, eid, name)
             music = any(w in t for w in ("music", "musi", "musique"))
