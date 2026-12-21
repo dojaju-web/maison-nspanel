@@ -24,7 +24,6 @@
   box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 8px 24px rgba(0,0,0,.26) !important;
   transition: filter .38s cubic-bezier(.22,1,.36,1), border-color .3s ease !important;
   -webkit-tap-highlight-color: transparent;
-  contain: layout paint;                              /* chaque tuile est repeinte seule : moins de travail pour le NSPanel */
   touch-action: manipulation;                         /* pas de zoom au double appui : un appui = un clic */
 }
 :host(.ap-tile:not(.ap-glass)) ha-card {
@@ -33,7 +32,7 @@
 :host(.ap-tile) ha-card:active { filter: brightness(.82); opacity: 1 !important; transition-duration: .06s !important; }
 /* Ressort à la iPhone : seul le CONTENU rétrécit à l'appui puis revient avec un léger dépassement.
    La carte elle-même ne bouge pas : la zone d'appui reste exactement la même (pas de double clic). */
-:host(.ap-tile) #container { transition: transform .55s cubic-bezier(.34,1.56,.64,1); will-change: transform; }
+:host(.ap-tile) #container { transition: transform .55s cubic-bezier(.34,1.56,.64,1); }
 :host(.ap-tile) ha-card:active #container { transform: scale(.94); transition-duration: .09s; transition-timing-function: cubic-bezier(.22,1,.36,1); }
 :host(.ap-tile) #name, :host(.ap-tile) #label, :host(.ap-tile) #state {
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', Roboto, system-ui, sans-serif !important;
