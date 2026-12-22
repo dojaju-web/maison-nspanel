@@ -1631,7 +1631,7 @@ views:
                     - overflow: hidden
                     - height: 100%
                     - min-height: 22vh
-                    - border-radius: "[[[ return (states['sensor.maison_nspanel_rappels'] && states['sensor.maison_nspanel_rappels'].attributes.style === 'ardoise') ? '20px' : '18px' ]]]"
+                    - border-radius: "[[[ return '20px' ]]]"
                     - background: "[[[ const c = variables.mode_rgb[entity.state]; if ((states['sensor.maison_nspanel_rappels'] && states['sensor.maison_nspanel_rappels'].attributes.style === 'ardoise')) return 'radial-gradient(ellipse at 50% 35%, rgba(' + (c || '148,163,184') + ',' + (c ? '.20' : '.08') + '), transparent 62%), linear-gradient(115deg, rgba(9,22,32,.91), rgba(5,12,22,.77) 56%, rgba(13,30,42,.85))'; return c ? 'radial-gradient(circle at 50% 42%, rgba(' + c + ',.28) 0%, rgba(16,23,40,.88) 72%)' : 'linear-gradient(145deg, rgba(148,163,184,.10) 0%, rgba(16,23,40,.82) 62%)' ]]]"
                     - border: "[[[ return (states['sensor.maison_nspanel_rappels'] && states['sensor.maison_nspanel_rappels'].attributes.style === 'ardoise') ? 'none' : '1px solid rgba(' + (variables.mode_rgb[entity.state] || '255,255,255') + ',' + (variables.mode_rgb[entity.state] ? '.50' : '.07') + ')' ]]]"
                     - box-shadow: none
