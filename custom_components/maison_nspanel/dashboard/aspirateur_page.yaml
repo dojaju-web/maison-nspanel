@@ -206,13 +206,13 @@
                             <path d="M90 21.4 l2.3 4.2 h-4.6 z" fill="#4a535b"/>
                             <ellipse cx="18.7" cy="114.6" rx="1.4" ry="3.4" fill="#2a3036"/><ellipse cx="161.3" cy="114.6" rx="1.4" ry="3.4" fill="#2a3036"/>
                             <circle cx="90" cy="102.5" r="21.4" fill="#e3e7eb" stroke="#c0c8cf" stroke-width="1"/>
-                            <path d="M76 111.5 a15 15 0 0 0 28 0" fill="none" stroke="#2c333a" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3.2 2.6" opacity=".85"/>
                             <circle cx="90" cy="98" r="18" fill="url(#av-tur)" stroke="#cdd3d9" stroke-width="1"/>
                             <circle cx="90" cy="98" r="11.5" fill="none" stroke="#d6dbe0" stroke-width=".8"/>
+                            <circle class="av-lidar" cx="90" cy="98" r="14.8" fill="none" stroke="#3a424a" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2.4 5.2" opacity=".7"/>
                             <rect x="78.2" y="129.3" width="23.6" height="6.6" rx="3.3" fill="#f6f7f9" stroke="#b7c0c8" stroke-width=".9"/>
                             <path d="M90 129.6 V135.6" stroke="#b7c0c8" stroke-width=".8"/>
                             <path d="M82 133.7 v-2.2 l1.9 -1.6 l1.9 1.6 v2.2 z" fill="none" stroke="#7fb3e6" stroke-width=".8" stroke-linejoin="round"/>
-                            <path d="M94.9 131 a2.2 2.2 0 1 0 2.2 0 M96 130.4 v1.7" fill="none" style="stroke:rgb(${rgb})" stroke-width=".9" stroke-linecap="round"/>
+                            <path class="av-led" d="M94.9 131 a2.2 2.2 0 1 0 2.2 0 M96 130.4 v1.7" fill="none" style="stroke:rgb(${rgb})" stroke-width=".9" stroke-linecap="round"/>
                             <rect x="79" y="155.8" width="22" height="5" rx="2.5" fill="#1b2026"/>
                           </svg>
                         </div>
@@ -256,7 +256,11 @@
             .av-machine {width:116px;height:116px;flex:0 0 116px;position:relative;display:grid;place-items:center;margin-right:-6px}
             .av-machine::before {content:"";position:absolute;inset:2px;border-radius:50%;background:radial-gradient(circle,rgba(var(--c),.13),transparent 70%)}
             .av-radar {position:absolute;inset:5px;border-radius:50%;border:1px solid rgba(var(--c),.14);background:conic-gradient(from 90deg, transparent 0deg,rgba(var(--c),.16) 45deg,transparent 115deg);opacity:.4}
-            .av-moving .av-radar {opacity:1;animation:avSpin 5s linear infinite}
+            .av-moving .av-radar {opacity:1;inset:0;border-color:rgba(var(--c),.35);background:conic-gradient(from 90deg, transparent 0deg,rgba(var(--c),.42) 50deg,transparent 120deg);animation:avSpin 3.2s linear infinite}
+            .av-moving .av-machine::after {content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid rgba(var(--c),.55);animation:avPulse 2.2s ease-out infinite}
+            .av-moving .av-robot {animation:avBob 2.6s ease-in-out infinite}
+            .av-moving .av-lidar {animation:avSpin 2s linear infinite;transform-origin:90px 98px}
+            .av-moving .av-led {animation:avBlink 1.2s ease-in-out infinite}
             .av-robot {width:104px;height:104px;position:relative;filter:drop-shadow(0 12px 12px rgba(0,0,0,.50))}
             .av-robot svg {width:100%;height:100%;display:block}
             .av-metrics {display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:2}
@@ -286,7 +290,10 @@
             .av-lq .av-metric strong {font-size:17px;font-weight:600;color:#fff}
             .av-lq .av-metric-foot {font-size:11px;color:#8E8E93}
             @keyframes avSpin {to {transform:rotate(360deg)}}
-            @media (prefers-reduced-motion:reduce) {.av-radar {animation:none !important}}
+            @keyframes avPulse {0% {transform:scale(.82);opacity:.8} 100% {transform:scale(1.12);opacity:0}}
+            @keyframes avBob {0%,100% {transform:translateY(0) rotate(-1.2deg)} 50% {transform:translateY(-1.5px) rotate(1.2deg)}}
+            @keyframes avBlink {0%,100% {opacity:1} 50% {opacity:.25}}
+            @media (prefers-reduced-motion:reduce) {.av-radar, .av-machine::after, .av-robot, .av-lidar, .av-led {animation:none !important}}
           styles:
             grid:
               - grid-template-areas: '"dash"'
